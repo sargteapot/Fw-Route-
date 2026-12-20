@@ -74,6 +74,7 @@ export function createProvider(env,fetcher=fetch,maxSpeedKph=90) {
 export default {
   async fetch(request,env) {
     const url=new URL(request.url);
+    if(url.pathname==='/health'&&request.method==='GET')return json({ok:true,service:'FW Route',version:'0.1.1',planningConfigured:!!(env.GOOGLE_MAPS_API_KEY&&env.APP_TOKEN&&env.PLAN_LIMITER)});
     if(url.pathname!=='/plan'||request.method!=='POST')return json({error:'Not found'},404);
     if(!env.APP_TOKEN||request.headers.get('Authorization')!=='Bearer '+env.APP_TOKEN)return json({error:'Access denied'},401);
     if(!env.GOOGLE_MAPS_API_KEY)return json({error:'Road-time service has not been configured'},503);

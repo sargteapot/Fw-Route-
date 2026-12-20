@@ -67,6 +67,10 @@ test('worker rejects missing authentication and missing provider configuration',
   let r=await worker.fetch(new Request('https://test/plan',{method:'POST'}),{});assert.equal(r.status,401);
   r=await worker.fetch(new Request('https://test/plan',{method:'POST',headers:{Authorization:'Bearer test'}}),{APP_TOKEN:'test'});assert.equal(r.status,503);
 });
+test('health check exposes configuration state without credentials',async()=>{
+  const r=await worker.fetch(new Request('https://test/health'),{});assert.equal(r.status,200);assert.equal((await r.json()).planningConfigured,false);
+  const ready=await worker.fetch(new Request('https://test/health'),{APP_TOKEN:'private',GOOGLE_MAPS_API_KEY:'secret',PLAN_LIMITER:{}});const body=await ready.text();assert.equal(JSON.parse(body).planningConfigured,true);assert.ok(!body.includes('private')&&!body.includes('secret'));
+});
 test('known encoded road geometry decodes correctly',()=>{
   assert.deepEqual(decodePolyline('_p~iF~ps|U_ulLnnqC_mqNvxq`@'),[{lat:38.5,lon:-120.2},{lat:40.7,lon:-120.95},{lat:43.252,lon:-126.453}]);
   assert.throws(()=>decodePolyline('_'),/Invalid polyline/);
