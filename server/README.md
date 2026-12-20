@@ -30,7 +30,7 @@ Mapped private/no-access parking, underground/multistorey parking, prohibited HG
 
 OpenStreetMap source attribution: https://www.openstreetmap.org/copyright
 
-Parking queries use the Private.coffee Overpass endpoint, whose published policy allows use in small projects of this kind. Public instance availability and data coverage can vary. No application traffic is sent to the OSM community-maintenance instance at overpass-api.de. Plan for a dedicated or commercial data provider if usage grows.
+Parking queries use the Dresel Oceania endpoint for New Zealand/Australia-area routes, with the global Private.coffee endpoint as a fallback. Other areas use Private.coffee. Both publish policies permitting this kind of application. Public instance availability and data coverage can vary. The Oceania endpoint returned valid JSON in the initial smoke test; the global endpoint was temporarily unavailable. No application traffic is sent to the OSM community-maintenance instance at overpass-api.de. Plan for a dedicated or commercial data provider if usage grows.
 
 ## Testing
 

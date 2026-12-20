@@ -49,19 +49,24 @@ export function createProvider(env,fetcher=fetch,maxSpeedKph=90) {
         passed+=duration;
       }
       if(!points.length)points.push({p:road.from,t:0},{p:road.to,t:road.seconds});
-      const times=[target];for(let t=0;t<target;t+=300)times.push(t);
+      const times=[];for(let t=0;t<target;t+=300)times.push(t);times.push(target);
       return times.map(desired=>points.reduce((best,p)=>Math.abs(p.t-desired)<Math.abs(best.t-desired)?p:best).p);
     },
     async search(samples) {
       // Search only explicit HGV parking, not arbitrary petrol stations or roadside pins.
       const centers=samples.filter((p,i)=>samples.findIndex(q=>distance(p,q)<1)===i);
       const around=`(around:6000,${centers.flatMap(p=>[p.lat,p.lon]).join(',')})`;
-      const query=`[out:json][timeout:20];(nwr${around}[amenity=parking][hgv~"^(yes|designated)$"];nwr${around}[amenity=parking]["capacity:hgv"];);out center tags 200;`;
-      const result=await boundedJson(await fetcher('https://overpass.private.coffee/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','User-Agent':'FW-Route/0.1 (+https://github.com/sargteapot/Fw-Route-)'},body:'data='+encodeURIComponent(query),signal:AbortSignal.timeout(25000)}),2_000_000);
-      if(result.remark)throw new Error('Truck parking lookup incomplete');
+      const query=`[out:json][timeout:20];(nwr${around}[amenity=parking][hgv~"^(yes|designated)$"];nwr${around}[amenity=parking]["capacity:hgv"];nwr${around}[highway=rest_area][hgv~"^(yes|designated)$"];nwr${around}[highway=rest_area]["capacity:hgv"];);out center tags 200;`;
+      const endpoints=['https://overpass.private.coffee/api/interpreter'];
+      if(centers.every(p=>p.lat>=-60&&p.lat<=10&&p.lon>=110&&p.lon<=180))endpoints.unshift('https://ovp.dresel.systems/api-oc/interpreter');
+      let result;
+      for(const endpoint of endpoints){try{
+        const data=await boundedJson(await fetcher(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','User-Agent':'FW-Route/0.1 (+https://github.com/sargteapot/Fw-Route-)'},body:'data='+encodeURIComponent(query),signal:AbortSignal.timeout(25000)}),2_000_000);
+        if(data.remark||!Array.isArray(data.elements))throw new Error('Truck parking lookup incomplete');result=data;break;
+      }catch(e){if(endpoint===endpoints.at(-1))throw e;}}
       return (result.elements||[]).filter(e=>{
         const t=e.tags||{};return !['no','private'].includes(t.access)&&!['no','private'].includes(t.hgv)&&!['underground','multi-storey'].includes(t.parking)&&(t.hgv==='yes'||t.hgv==='designated'||Number(t['capacity:hgv'])>0);
-      }).map(e=>{const t=e.tags,p=e.center||e;return {id:`osm-${e.type}-${e.id}`,label:t.name||'Mapped truck parking',address:`${p.lat},${p.lon}`,lat:p.lat,lon:p.lon,approved:false,evidence:`OpenStreetMap: ${t.hgv?'HGV access '+t.hgv:''}${t['capacity:hgv']?'; HGV spaces '+t['capacity:hgv']:''}${t.maxheight?'; height limit '+t.maxheight:''}${t.maxlength?'; length limit '+t.maxlength:''}. Check transporter clearance, entrance and available space.`,sourceUrl:`https://www.openstreetmap.org/${e.type}/${e.id}`};}).filter(c=>Number.isFinite(c.lat)&&Number.isFinite(c.lon)).sort((a,b)=>Math.min(...samples.map(p=>distance(a,p)))-Math.min(...samples.map(p=>distance(b,p))));
+      }).map(e=>{const t=e.tags,p=e.center||e;return {id:`osm-${e.type}-${e.id}`,label:t.name||'Mapped truck parking',address:`${p.lat},${p.lon}`,lat:p.lat,lon:p.lon,approved:false,evidence:`OpenStreetMap: ${t.hgv?'HGV access '+t.hgv:''}${t['capacity:hgv']?'; HGV spaces '+t['capacity:hgv']:''}${t.maxheight?'; height limit '+t.maxheight:''}${t.maxlength?'; length limit '+t.maxlength:''}. Check transporter clearance, entrance and available space.`,sourceUrl:`https://www.openstreetmap.org/${e.type}/${e.id}`};}).filter(c=>Number.isFinite(c.lat)&&Number.isFinite(c.lon)).sort((a,b)=>distance(a,samples.at(-1))-distance(b,samples.at(-1)));
     }
   };
 }

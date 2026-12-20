@@ -67,7 +67,8 @@ export async function planJourney(input,provider) {
       const remaining=MAX_WORK-work;
       const samples=provider.samples(road,Math.max(0,Math.min(road.seconds,(remaining-15*60)/factor)));
       let candidates=input.approved.filter(c=>samples.some(p=>distance(point(c),p)<=25)).map(c=>({...c,approved:true,evidence:'Your approved truck stop. Check current access and available space.'}));
-      candidates.sort((a,b)=>Math.min(...samples.map(p=>distance(a,p)))-Math.min(...samples.map(p=>distance(b,p))));
+      const target=samples.at(-1);
+      candidates.sort((a,b)=>distance(a,target)-distance(b,target));
       candidates=candidates.slice(0,6);
       // Approved stops are evaluated first. Search new places only if none fit.
       let selected=await choose(candidates);

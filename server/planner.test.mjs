@@ -94,3 +94,13 @@ test('pickup, drop-off and break types survive planning',async()=>{
   const r=await planJourney(input({stops}),provider());assert.deepEqual(r.events.map(e=>e.type),['pickup','dropoff','break']);
   assert.throws(()=>validate(input({stops:[{...stop('a',1),type:'break'}]})),/Check stop types/);
 });
+test('New Zealand parking uses an Oceania endpoint and falls back on provider failure',async()=>{
+  const urls=[];const p=createProvider({},async(url)=>{urls.push(url);if(url.includes('dresel'))return new Response('Temporarily unavailable',{status:503});return Response.json({elements:[]});});
+  assert.deepEqual(await p.search([{lat:-43.5,lon:172.6}]),[]);assert.equal(urls.length,2);assert.match(urls[0],/api-oc/);assert.match(urls[1],/private.coffee/);
+});
+test('approved candidate limit prioritises parking near the break window',async()=>{
+  const approved=Array.from({length:10},(_,i)=>({id:'early'+i,label:'Early '+i,address:'Early',lat:0,lon:i/100}));
+  approved.push({id:'later',label:'Near break window',address:'Later',lat:0,lon:0.9});
+  const r=await planJourney(input({priorWorkMinutes:240,dailyWorkMinutes:240,approved,stops:[stop('a',1,45)]}),provider());
+  assert.equal(r.events[0].label,'Near break window');
+});
