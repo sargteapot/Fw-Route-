@@ -1,0 +1,9 @@
+.gradle/
+**/build/
+local.properties
+*.jks
+*.keystore
+*.p12
+server/node_modules/
+server/.wrangler/
+.dev.vars

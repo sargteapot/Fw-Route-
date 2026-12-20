@@ -1,0 +1,30 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'nz.co.fordwalls.route'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+    defaultConfig {
+        applicationId 'nz.co.fordwalls.route'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0'
+    }
+    signingConfigs {
+        if (System.getenv('FW_ROUTE_KEYSTORE_PATH')) {
+            permanent {
+                storeFile file(System.getenv('FW_ROUTE_KEYSTORE_PATH'))
+                storePassword System.getenv('FW_ROUTE_STORE_PASSWORD')
+                keyAlias System.getenv('FW_ROUTE_KEY_ALIAS')
+                keyPassword System.getenv('FW_ROUTE_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (System.getenv('FW_ROUTE_KEYSTORE_PATH')) signingConfig signingConfigs.permanent
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17; coreLibraryDesugaringEnabled true }
+}
+dependencies { coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.3' }

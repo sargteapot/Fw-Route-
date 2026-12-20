@@ -1,0 +1,11 @@
+name = "fw-route-planner"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Set GOOGLE_MAPS_API_KEY and APP_TOKEN with `wrangler secret put`.
+# Choose a namespace_id unused elsewhere in your Cloudflare account.
+[[ratelimits]]
+name = "PLAN_LIMITER"
+namespace_id = "671241"
+simple = { limit = 3, period = 60 }
