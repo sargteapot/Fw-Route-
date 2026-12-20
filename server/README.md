@@ -30,6 +30,8 @@ Mapped private/no-access parking, underground/multistorey parking, prohibited HG
 
 OpenStreetMap source attribution: https://www.openstreetmap.org/copyright
 
+Parking queries use the Private.coffee Overpass endpoint, whose published policy allows use in small projects of this kind. Public instance availability and data coverage can vary. No application traffic is sent to the OSM community-maintenance instance at overpass-api.de. Plan for a dedicated or commercial data provider if usage grows.
+
 ## Testing
 
 `npm test` uses injected road/parking fixtures. It makes no paid Google request. Live Google response compatibility, route snapping, parking access and actual on-device behaviour require integration testing with the connected account.

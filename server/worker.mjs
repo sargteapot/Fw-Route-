@@ -57,7 +57,7 @@ export function createProvider(env,fetcher=fetch,maxSpeedKph=90) {
       const centers=samples.filter((p,i)=>samples.findIndex(q=>distance(p,q)<1)===i);
       const around=`(around:6000,${centers.flatMap(p=>[p.lat,p.lon]).join(',')})`;
       const query=`[out:json][timeout:20];(nwr${around}[amenity=parking][hgv~"^(yes|designated)$"];nwr${around}[amenity=parking]["capacity:hgv"];);out center tags 200;`;
-      const result=await boundedJson(await fetcher('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','User-Agent':'FW-Route/0.1 (+https://github.com/sargteapot/Fw-Route-)'},body:'data='+encodeURIComponent(query),signal:AbortSignal.timeout(25000)}),2_000_000);
+      const result=await boundedJson(await fetcher('https://overpass.private.coffee/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','User-Agent':'FW-Route/0.1 (+https://github.com/sargteapot/Fw-Route-)'},body:'data='+encodeURIComponent(query),signal:AbortSignal.timeout(25000)}),2_000_000);
       if(result.remark)throw new Error('Truck parking lookup incomplete');
       return (result.elements||[]).filter(e=>{
         const t=e.tags||{};return !['no','private'].includes(t.access)&&!['no','private'].includes(t.hgv)&&!['underground','multi-storey'].includes(t.parking)&&(t.hgv==='yes'||t.hgv==='designated'||Number(t['capacity:hgv'])>0);
